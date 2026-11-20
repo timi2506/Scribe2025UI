@@ -1,0 +1,3 @@
+[submodule "kppmods"]
+	path = kppmods
+	url = https://github.com/katadelos/kppmods.git

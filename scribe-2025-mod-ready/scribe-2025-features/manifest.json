@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "id": "scribe-2025-features",
+  "version": "2.0.0-r23",
+  "title": "Scribe 2025 Features (Cloud Drive & AI)",
+  "description": "Unlocks 2025 Kindle Scribe (3rd Gen / GPC) features on the 2022/2024 Kindle Scribe: Google Drive & Microsoft OneDrive/OneNote/Outlook integration, Add to Workspace, Carafe Navigation & Sidebar, GPC Notebook Template Picker, Scribe AI writing/summarization, Notebook Insights Q&A, and Share/Send to Alexa.",
+  "ui": ["main.js"],
+  "needs": ["ui-host"],
+  "settings": {
+    "enabled": true,
+    "cloudDrive": true,
+    "scribeAI": true,
+    "carafeUI": true,
+    "alexaShare": true,
+    "activeCanvas": true,
+    "stylusShapes": true,
+    "cogniSearch": true,
+    "kftMenu": false,
+    "notebookTabRearch": false,
+    "libraryRearchIgnite": false,
+    "workspaceFastSync": false,
+    "libraryFastSync": false
+  },
+  "settingsSchema": {
+    "enabled": { "type": "boolean" },
+    "cloudDrive": { "type": "boolean" },
+    "scribeAI": { "type": "boolean" },
+    "carafeUI": { "type": "boolean" },
+    "alexaShare": { "type": "boolean" },
+    "activeCanvas": { "type": "boolean" },
+    "stylusShapes": { "type": "boolean" },
+    "cogniSearch": { "type": "boolean" },
+    "kftMenu": { "type": "boolean" },
+    "notebookTabRearch": { "type": "boolean" },
+    "libraryRearchIgnite": { "type": "boolean" },
+    "workspaceFastSync": { "type": "boolean" },
+    "libraryFastSync": { "type": "boolean" }
+  },
+  "native": {
+    "kppmainapp": ["lib/libkppmods-scribe-2025-features.so"]
+  },
+  "modules": [
+    {
+      "id": "scribe2025",
+      "process": "kppmainapp",
+      "path": "lib/libkppmods-scribe-2025-features.so"
+    }
+  ]
+}

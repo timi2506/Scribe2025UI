@@ -1,0 +1,15 @@
+# macOS & Python
+.DS_Store
+._*
+__pycache__/
+*.pyc
+
+# Amazon firmware dumps & extracted proprietary assets (kept locally only)
+scribe 2022/
+scribe 2025/
+scribe-2025-extra-files/
+scribe-2025-mod-ready/refine/
+*.f32bin
+
+# Packaged archive containing firmware assets
+scribe-2025-mod-ready.zip
