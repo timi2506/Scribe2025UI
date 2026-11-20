@@ -11,5 +11,13 @@ scribe-2025-extra-files/
 scribe-2025-mod-ready/refine/
 *.f32bin
 
+# Downloaded firmware .bin packages & extracted rootfs inspection outputs
+firmware-bins/
+extracted-rootfs/
+*.bin
+
 # Packaged archive containing firmware assets
 scribe-2025-mod-ready.zip
+
+# Release archives built by scripts/build.sh
+dist/

@@ -1,194 +1,205 @@
 KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
   var React = KPPMods.stock("react");
+
   var useState = React.useState;
 
   var FEATURE_GROUPS = {
     cloudDrive: {
-      title: "Google Drive, OneDrive & Workspace",
-      description: "Enable Google Drive, Microsoft OneDrive, OneNote, Outlook, and Add to Workspace.",
+      title: 'Google Drive, OneDrive & Workspace',
+      description:
+        'Enable Google Drive, Microsoft OneDrive, OneNote, Outlook, and Add to Workspace.',
       truePredicates: [
-        ["DeviceFeatureDataProvider", "is3PCloudDriveIntegrationEnabledOnDevice"],
-        ["DeviceFeatureDataProvider", "isKindlePlannerEnabledOnDevice"],
-        ["DeviceFeatureDataProvider", "isNotebooksRearchitectureEnabled"],
-        ["CloudDriveDataProvider", "isCloudDriveBPDeviceEnabled"],
-        ["CloudDriveDataProvider", "isAddToWorkspaceEnabled"],
-        ["CloudDriveDataProvider", "isServerSideFilterEnabled"],
-        ["CloudDriveDataProvider", "isShadowDriveEnabled"]
+        ['DeviceFeatureDataProvider', 'is3PCloudDriveIntegrationEnabledOnDevice'],
+        ['DeviceFeatureDataProvider', 'isKindlePlannerEnabledOnDevice'],
+        ['DeviceFeatureDataProvider', 'isNotebooksRearchitectureEnabled'],
+        ['CloudDriveDataProvider', 'isCloudDriveBPDeviceEnabled'],
+        ['CloudDriveDataProvider', 'isAddToWorkspaceEnabled'],
+        ['CloudDriveDataProvider', 'isServerSideFilterEnabled'],
+        ['CloudDriveDataProvider', 'isShadowDriveEnabled']
       ],
       falsePredicates: [
-        ["DeviceFeatureDataProvider", "isOGDevice"],
-        ["CloudDriveDataProvider", "isOGDevice"]
+        ['DeviceFeatureDataProvider', 'isOGDevice'],
+        ['CloudDriveDataProvider', 'isOGDevice']
       ],
       weblabs: {
-        KINDLE_FEATURE_1442062: "T1",
-        KINDLE_FEATURE_1421422: "T1",
-        KINDLE_EINK_ADDTOWORKSPACE_1433941: "T1",
-        KINDLE_FEATURE_1288807: "T1",
-        KINDLE_FEATURE_1345325: "T1",
-        KINDLE_EINK_ONEDRIVE_FILTER_1357613: "T1",
-        KINDLE_FEATURE_1416438: "T1",
-        KINDLE_ASSET_PICKER_SEARCH_1438710: "T1"
+        KINDLE_FEATURE_1442062: 'T1',
+        KINDLE_FEATURE_1421422: 'T1',
+        KINDLE_EINK_ADDTOWORKSPACE_1433941: 'T1',
+        KINDLE_FEATURE_1288807: 'T1',
+        KINDLE_FEATURE_1345325: 'T1',
+        KINDLE_EINK_ONEDRIVE_FILTER_1357613: 'T1',
+        KINDLE_FEATURE_1416438: 'T1',
+        KINDLE_ASSET_PICKER_SEARCH_1438710: 'T1'
       },
       kftIds: [0x11, 0x21, 0x29, 0x5e, 0x64, 0x67, 0x70, 0x71, 0x72, 0x82, 0x94]
     },
     scribeAI: {
-      title: "Scribe AI & Notebook Insights",
-      description: "Enable Scribe AI handwriting refinement, summarization, AI templates, and Notebook Insights Q&A.",
+      title: 'Scribe AI & Notebook Insights',
+      description:
+        'Enable Scribe AI handwriting refinement, summarization, AI templates, and Notebook Insights Q&A.',
       truePredicates: [
-        ["NotebookDataProvider", "isAIGeneratedNotebookTemplatesEnabled"],
-        ["ScribeAIDataProvider", "isScribeAIFeatureEnabled"],
-        ["ScribeAIDataProvider", "isScribeAIWeblabEnabled"],
-        ["ScribeAIDataProvider", "isNotebookInsightsEnabled"],
-        ["ScribeAIDataProvider", "isAIImageGenerationEnabled"]
+        ['NotebookDataProvider', 'isAIGeneratedNotebookTemplatesEnabled'],
+        ['ScribeAIDataProvider', 'isScribeAIFeatureEnabled'],
+        ['ScribeAIDataProvider', 'isScribeAIWeblabEnabled'],
+        ['ScribeAIDataProvider', 'isNotebookInsightsEnabled'],
+        ['ScribeAIDataProvider', 'isAIImageGenerationEnabled']
       ],
-      falsePredicates: [["ScribeAIDataProvider", "isOGDevice"]],
+      falsePredicates: [['ScribeAIDataProvider', 'isOGDevice']],
       weblabs: {
-        KINDLE_FEATURE_SAIT_W_BW_1229871: "T1",
-        KINDLE_FEATURE_SAIT_W_C_1229872: "T1",
-        KINDLE_FEATURE_QNA_W_BW_1279927: "T1",
-        KINDLE_FEATURE_QNA_W_C_1279928: "T1",
-        KINDLE_FEATURE_AI_TEMPLATES_1371812: "T1"
+        KINDLE_FEATURE_SAIT_W_BW_1229871: 'T1',
+        KINDLE_FEATURE_SAIT_W_C_1229872: 'T1',
+        KINDLE_FEATURE_QNA_W_BW_1279927: 'T1',
+        KINDLE_FEATURE_QNA_W_C_1279928: 'T1',
+        KINDLE_FEATURE_AI_TEMPLATES_1371812: 'T1'
       },
       kftIds: [0x52]
     },
     carafeUI: {
-      title: "2025 Carafe Sidebar & Scribe UI",
-      description: "Enable the 2025 Carafe left sidebar, GPC template picker, Launchpad, and Chrome UI.",
+      title: '2025 Carafe Sidebar & Scribe UI',
+      description:
+        'Enable the 2025 Carafe left sidebar, GPC template picker, Launchpad, and Chrome UI.',
       truePredicates: [
-        ["KPPExportDataProvider", "isGPCDevice"],
-        ["KPPChromeDataProvider", "isGPC"],
-        ["KPPChromeDataProvider", "isCarafeNavigationEnabled"],
-        ["QuickSettingsDataProvider", "isCarafeNavigationEnabled"],
-        ["PlatformUtil", "IsGPCDeviceType"],
-        ["LaunchpadDataProvider", "IsGPCDevice"],
-        ["LaunchpadDataProvider", "IsEnabled"],
-        ["NotebookDataProvider", "isGPCNotebookTemplatePickerEnabled"]
+        ['KPPExportDataProvider', 'isGPCDevice'],
+        ['KPPChromeDataProvider', 'isGPC'],
+        ['KPPChromeDataProvider', 'isCarafeNavigationEnabled'],
+        ['QuickSettingsDataProvider', 'isCarafeNavigationEnabled'],
+        ['PlatformUtil', 'IsGPCDeviceType'],
+        ['LaunchpadDataProvider', 'IsGPCDevice'],
+        ['LaunchpadDataProvider', 'IsEnabled'],
+        ['NotebookDataProvider', 'isGPCNotebookTemplatePickerEnabled']
       ],
       falsePredicates: [
-        ["KPPExportDataProvider", "isOGDevice"],
-        ["PlatformUtil", "isOGDevice"]
+        ['KPPExportDataProvider', 'isOGDevice'],
+        ['PlatformUtil', 'isOGDevice']
       ],
       weblabs: {
-        KINDLE_EINK_NOTEBOOK_METADATA_SYNC_1418293: "T1"
+        KINDLE_EINK_NOTEBOOK_METADATA_SYNC_1418293: 'T1'
       },
       kftIds: [0x16, 0x1d, 0x1e, 0x28, 0x31, 0x35, 0x3d, 0x4e, 0x62, 0x66, 0x85]
     },
     activeCanvas: {
-      title: "Active Canvas & Margin Expansion",
-      description: "Write directly on book images, expand margins, and use handwritten sticky notes.",
+      title: 'Active Canvas & Margin Expansion',
+      description:
+        'Write directly on book images, expand margins, and use handwritten sticky notes.',
       truePredicates: [],
       falsePredicates: [],
       weblabs: {
-        KINDLE_FEATURE_1340932: "T1"
+        KINDLE_FEATURE_1340932: 'T1'
       },
       kftIds: [0x22, 0x6f, 0x87, 0x8a, 0x8c]
     },
     stylusShapes: {
-      title: "Stylus Shapes, Guides & Outlines",
-      description: "Auto-refine shapes, line angle guides, Lasso CAB V2, Outlines, and page colors.",
+      title: 'Stylus Shapes, Guides & Outlines',
+      description:
+        'Auto-refine shapes, line angle guides, Lasso CAB V2, Outlines, and page colors.',
       truePredicates: [],
       falsePredicates: [],
       weblabs: {
-        KINDLE_FEATURE_1258779: "T1",
-        KINDLE_FEATURE_1438633: "T1",
-        KINDLE_FEATURE_1441721: "T1",
-        NOTEBOOK_NEW_SHAPES_1438534: "T1",
-        KINDLE_FEATURE_1425050: "T1",
-        KINDLE_FEATURE_1383744: "T1",
-        KINDLE_FEATURE_1236033: "T1"
+        KINDLE_FEATURE_1258779: 'T1',
+        KINDLE_FEATURE_1438633: 'T1',
+        KINDLE_FEATURE_1441721: 'T1',
+        NOTEBOOK_NEW_SHAPES_1438534: 'T1',
+        KINDLE_FEATURE_1425050: 'T1',
+        KINDLE_FEATURE_1383744: 'T1',
+        KINDLE_FEATURE_1236033: 'T1'
       },
       kftIds: [0x20, 0x2b, 0x2c, 0x43, 0x5c, 0x63, 0x88, 0x8f]
     },
     cogniSearch: {
-      title: "CogniSearch, Sherpa & Pinned Content",
-      description: "Enable CogniSearch, Sherpa in-book search, Native Store Search, and Pinned Content.",
+      title: 'CogniSearch, Sherpa & Pinned Content',
+      description:
+        'Enable CogniSearch, Sherpa in-book search, Native Store Search, and Pinned Content.',
       truePredicates: [],
       falsePredicates: [],
       weblabs: {
-        KINDLE_EINK_PINNED_CONTENT_SCRIBE_DEVICES_1360547: "T1",
-        KINDLE_SEARCH_1418898: "T1",
-        KINDLE_SEARCH_1452660: "T1",
-        KINDLE_SEARCH_1423067: "T1",
-        KINDLE_SEARCH_1423081: "T1",
-        KINDLE_FEATURE_1387068: "T1"
+        KINDLE_EINK_PINNED_CONTENT_SCRIBE_DEVICES_1360547: 'T1',
+        KINDLE_SEARCH_1418898: 'T1',
+        KINDLE_SEARCH_1452660: 'T1',
+        KINDLE_SEARCH_1423067: 'T1',
+        KINDLE_SEARCH_1423081: 'T1',
+        KINDLE_FEATURE_1387068: 'T1'
       },
       kftIds: [0x3b, 0x69, 0x6a, 0x6b, 0x6c, 0x74]
     },
     alexaShare: {
-      title: "Send & Share to Alexa",
-      description: "Enable Send to Alexa+ and Share with Alexa in notebooks and personal docs.",
+      title: 'Send & Share to Alexa',
+      description:
+        'Enable Send to Alexa+ and Share with Alexa in notebooks and personal docs.',
       truePredicates: [
-        ["KPPExportDataProvider", "isSendToAlexaEnabled"],
-        ["KPPExportDataProvider", "isShareToAlexaEnabled"]
+        ['KPPExportDataProvider', 'isSendToAlexaEnabled'],
+        ['KPPExportDataProvider', 'isShareToAlexaEnabled']
       ],
       falsePredicates: [],
       weblabs: {
-        KINDLE_FEATURE_STA_1339206: "T1",
-        KINDLE_FEATURE_STA_STANDALONE_NOTEBOOK_1346625: "T1",
-        KINDLE_FEATURE_SHARE_WITH_ALEXA_1437362: "T1"
+        KINDLE_FEATURE_STA_1339206: 'T1',
+        KINDLE_FEATURE_STA_STANDALONE_NOTEBOOK_1346625: 'T1',
+        KINDLE_FEATURE_SHARE_WITH_ALEXA_1437362: 'T1'
       },
       kftIds: [0x5a, 0x5b, 0x97]
     },
     kftMenu: {
-      title: "Kindle Field Test (KFT) Menu",
-      description: "Show the built-in Kindle Field Test debug menu inside Kindle Settings.",
+      title: 'Kindle Field Test (KFT) Menu',
+      description:
+        'Show the built-in Kindle Field Test debug menu inside Kindle Settings.',
       truePredicates: [
-        ["KPPFieldTestDataProvider", "isKFTEnabled"],
-        ["KPPFieldTestDataProvider", "isDeviceEnrolled"]
+        ['KPPFieldTestDataProvider', 'isKFTEnabled'],
+        ['KPPFieldTestDataProvider', 'isDeviceEnrolled']
       ],
       falsePredicates: [],
       weblabs: {},
       kftIds: []
     },
     notebookTabRearch: {
-      title: "Notebook Tab Rearchitecture (Exp.)",
-      description: "Enable 2025 NotebookTabRearchitecture (0x0b) & isNotebooksRearchitectureEnabled.",
+      title: 'Notebook Tab Rearchitecture (Exp.)',
+      description:
+        'Enable 2025 NotebookTabRearchitecture (0x0b) & isNotebooksRearchitectureEnabled.',
       truePredicates: [
-        ["KPPChromeDataProvider", "isNotebooksRearchitectureEnabled"],
-        ["NotebookDataProvider", "isNotebooksRearchitectureEnabled"]
+        ['KPPChromeDataProvider', 'isNotebooksRearchitectureEnabled'],
+        ['NotebookDataProvider', 'isNotebooksRearchitectureEnabled']
       ],
       falsePredicates: [],
-      weblabs: { KINDLE_FEATURE_1290437: "T1" },
-      disabledWeblabs: { KINDLE_FEATURE_1290437: "C" },
+      weblabs: { KINDLE_FEATURE_1290437: 'T1' },
+      disabledWeblabs: { KINDLE_FEATURE_1290437: 'C' },
       kftIds: [0x0b]
     },
     libraryRearchIgnite: {
-      title: "Library Rearchitecture / Ignite (Exp.)",
-      description: "Enable LibraryRearchitecture (0x49) & AM_IGNITE_LIBRARY_REARCH_* weblabs.",
+      title: 'Library Rearchitecture / Ignite (Exp.)',
+      description:
+        'Enable LibraryRearchitecture (0x49) & AM_IGNITE_LIBRARY_REARCH_* weblabs.',
       truePredicates: [],
       falsePredicates: [],
       weblabs: {
-        KINDLE_FEATURE_1295843: "T1",
-        AM_IGNITE_LIBRARY_REARCH_EINK_1291637: "T1",
-        AM_IGNITE_LIBRARY_REARCH_EINK_GPC_1459484: "T1"
+        KINDLE_FEATURE_1295843: 'T1',
+        AM_IGNITE_LIBRARY_REARCH_EINK_1291637: 'T1',
+        AM_IGNITE_LIBRARY_REARCH_EINK_GPC_1459484: 'T1'
       },
       disabledWeblabs: {
-        KINDLE_FEATURE_1295843: "C",
-        AM_IGNITE_LIBRARY_REARCH_EINK_1291637: "C",
-        AM_IGNITE_LIBRARY_REARCH_EINK_GPC_1459484: "C"
+        KINDLE_FEATURE_1295843: 'C',
+        AM_IGNITE_LIBRARY_REARCH_EINK_1291637: 'C',
+        AM_IGNITE_LIBRARY_REARCH_EINK_GPC_1459484: 'C'
       },
       kftIds: [0x49]
     },
     workspaceFastSync: {
-      title: "Workspace FastSync Migration (Exp.)",
-      description: "Enable WorkspaceMigrationToFastSync (0x4b) weblabs.",
+      title: 'Workspace FastSync Migration (Exp.)',
+      description: 'Enable WorkspaceMigrationToFastSync (0x4b) weblabs.',
       truePredicates: [],
       falsePredicates: [],
       weblabs: {
-        WORKSPACE_MIGRATION_TO_FASTSYNC_1371819: "T1",
-        WORKSPACE_MIGRATION_TO_FASTSYNC_NOGPC_1378947: "T1",
-        KINDLE_FEATURE_1354079: "T1"
+        WORKSPACE_MIGRATION_TO_FASTSYNC_1371819: 'T1',
+        WORKSPACE_MIGRATION_TO_FASTSYNC_NOGPC_1378947: 'T1',
+        KINDLE_FEATURE_1354079: 'T1'
       },
       disabledWeblabs: {
-        WORKSPACE_MIGRATION_TO_FASTSYNC_1371819: "C",
-        WORKSPACE_MIGRATION_TO_FASTSYNC_NOGPC_1378947: "C",
-        KINDLE_FEATURE_1354079: "C"
+        WORKSPACE_MIGRATION_TO_FASTSYNC_1371819: 'C',
+        WORKSPACE_MIGRATION_TO_FASTSYNC_NOGPC_1378947: 'C',
+        KINDLE_FEATURE_1354079: 'C'
       },
       kftIds: [0x4b]
     },
     libraryFastSync: {
-      title: "Library FastSync Ereader (Exp.)",
-      description: "Enable LibraryFastSyncEreader (0x4d).",
+      title: 'Library FastSync Ereader (Exp.)',
+      description: 'Enable LibraryFastSyncEreader (0x4d).',
       truePredicates: [],
       falsePredicates: [],
       weblabs: {},
@@ -197,18 +208,18 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
   };
 
   var SETTING_ORDER = [
-    ["cloudDrive", true],
-    ["scribeAI", true],
-    ["carafeUI", true],
-    ["alexaShare", true],
-    ["activeCanvas", true],
-    ["stylusShapes", true],
-    ["cogniSearch", true],
-    ["kftMenu", false],
-    ["notebookTabRearch", false],
-    ["libraryRearchIgnite", false],
-    ["workspaceFastSync", false],
-    ["libraryFastSync", false]
+    ['cloudDrive', true],
+    ['scribeAI', true],
+    ['carafeUI', true],
+    ['alexaShare', true],
+    ['activeCanvas', true],
+    ['stylusShapes', true],
+    ['cogniSearch', true],
+    ['kftMenu', false],
+    ['notebookTabRearch', false],
+    ['libraryRearchIgnite', false],
+    ['workspaceFastSync', false],
+    ['libraryFastSync', false]
   ];
 
   function Scribe2025Settings(props) {
@@ -258,7 +269,7 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
           }
           revertSnap[key] = current;
           setSnap(revertSnap);
-          setError(e && e.message ? e.message : "Could not save setting");
+          setError(e && e.message ? e.message : 'Could not save setting');
         }
       );
     }
@@ -268,43 +279,43 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
       setReloading(true);
       setError(null);
       __kppmods_api__.exec(
-        "[ -f /var/local/kindle-opkg/env ] && . /var/local/kindle-opkg/env; " +
-          "if command -v kppmod >/dev/null 2>&1; then kppmod reload scribe-2025-features; " +
-          "elif [ -x /var/run/eink-sdk/usr/bin/kppmod ]; then /var/run/eink-sdk/usr/bin/kppmod reload scribe-2025-features; " +
-          "else restart kppmainapp; fi",
-        { user: "root", timeout: 30 }
+        '[ -f /var/local/kindle-opkg/env ] && . /var/local/kindle-opkg/env; ' +
+          'if command -v kppmod >/dev/null 2>&1; then kppmod reload scribe-2025-features; ' +
+          'elif [ -x /var/run/eink-sdk/usr/bin/kppmod ]; then /var/run/eink-sdk/usr/bin/kppmod reload scribe-2025-features; ' +
+          'else restart kppmainapp; fi',
+        { user: 'root', timeout: 30 }
       ).then(
         function () { setReloading(false); },
         function (e) {
-          setError(e && e.message ? e.message : "Could not reload UI");
+          setError(e && e.message ? e.message : 'Could not reload UI');
           setReloading(false);
         }
       );
     }
 
-    var masterEnabled = Object.prototype.hasOwnProperty.call(snap, "enabled") ? !!snap.enabled : true;
+    var masterEnabled = Object.prototype.hasOwnProperty.call(snap, 'enabled') ? !!snap.enabled : true;
 
     var children = [
       React.createElement(NavigationRow, {
-        key: "apply-reload",
-        widgetId: "kppmods-scribe2025-apply",
-        title: reloading ? "Reloading UI..." : "Apply & Reload UI",
+        key: 'apply-reload',
+        widgetId: 'kppmods-scribe2025-apply',
+        title: reloading ? 'Reloading UI...' : 'Apply & Reload UI',
         description: pendingReload
-          ? "Changes saved. Tap here to restart KPP and apply native changes."
-          : "Restart KPP to apply all native and UI changes after toggling features.",
+          ? 'Changes saved. Tap here to restart KPP and apply native changes.'
+          : 'Restart KPP to apply all native and UI changes after toggling features.',
         isShowNavigationIcon: false,
         disabled: reloading,
         onPress: reloadUI
       }),
-      React.createElement(Separator, { key: "sep-top" }),
+      React.createElement(Separator, { key: 'sep-top' }),
       React.createElement(ToggleRow, {
-        key: "enabled",
-        widgetId: "kppmods-scribe2025-enabled",
-        title: "Enable Scribe 2025 Mod",
-        description: "Master switch. When OFF, the mod modifies nothing (tap Apply & Reload UI).",
+        key: 'enabled',
+        widgetId: 'kppmods-scribe2025-enabled',
+        title: 'Enable Scribe 2025 Mod',
+        description: 'Master switch. When OFF, the mod modifies nothing (tap Apply & Reload UI).',
         currentState: masterEnabled,
         disabled: reloading,
-        onPress: function () { toggle("enabled", true); }
+        onPress: function () { toggle('enabled', true); }
       })
     ];
     for (var i = 0; i < SETTING_ORDER.length; i++) {
@@ -313,11 +324,11 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
         var defVal = SETTING_ORDER[idx][1];
         var group = FEATURE_GROUPS[key];
         var current = Object.prototype.hasOwnProperty.call(snap, key) ? !!snap[key] : defVal;
-        children.push(React.createElement(Separator, { key: "sep-" + key }));
+        children.push(React.createElement(Separator, { key: 'sep-' + key }));
         children.push(
           React.createElement(ToggleRow, {
             key: key,
-            widgetId: "kppmods-scribe2025-" + key,
+            widgetId: 'kppmods-scribe2025-' + key,
             title: group.title,
             description: group.description,
             currentState: current,
@@ -330,8 +341,8 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
     if (error) {
       children.push(
         React.createElement(NavigationRow, {
-          key: "err",
-          title: "Could not save setting",
+          key: 'err',
+          title: 'Could not save setting',
           description: error,
           isShowNavigationIcon: false
         })
@@ -348,8 +359,8 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
 
     function getOriginal(moduleName, methodName) {
       var mod = NativeModules[moduleName];
-      if (!mod || typeof mod[methodName] !== "function") return null;
-      var key = moduleName + "." + methodName;
+      if (!mod || typeof mod[methodName] !== 'function') return null;
+      var key = moduleName + '.' + methodName;
       if (!Object.prototype.hasOwnProperty.call(originals, key)) {
         originals[key] = mod[methodName];
       }
@@ -376,8 +387,8 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
     }
 
     function installWeblabHooks() {
-      var weblabMods = ["Weblab", "KPPWeblab", "WeblabDataProvider"];
-      var weblabFns = ["getAndTriggerWeblabTreatment", "getWeblabTreatment"];
+      var weblabMods = ['Weblab', 'KPPWeblab', 'WeblabDataProvider'];
+      var weblabFns = ['getAndTriggerWeblabTreatment', 'getWeblabTreatment'];
       for (var m = 0; m < weblabMods.length; m++) {
         for (var f = 0; f < weblabFns.length; f++) {
           (function (modName, fnName) {
@@ -405,10 +416,11 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
     }
 
     function applySettings() {
-      var masterEnabled = !!extension.settings.get("enabled", true);
+      var masterEnabled = !!extension.settings.get('enabled', true);
       var nextWeblabs = {};
       var kft = NativeModules.KPPFieldTestDataProvider;
-      var hasKft = kft && typeof kft.setEnrollmentStatus === "function" && typeof kft.setFeatureStatus === "function";
+      var hasKft =
+        kft && typeof kft.setEnrollmentStatus === 'function' && typeof kft.setFeatureStatus === 'function';
       if (masterEnabled && hasKft) {
         try { kft.setEnrollmentStatus(true); } catch (e) {}
       }
@@ -449,16 +461,18 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
       activeWeblabs = nextWeblabs;
       if (masterEnabled) {
         installWeblabHooks();
-        extension.log("Scribe 2025 features applied (" + enabledCount + "/" + SETTING_ORDER.length + " groups enabled)");
+        extension.log(
+          'Scribe 2025 features applied (' + enabledCount + '/' + SETTING_ORDER.length + ' groups enabled)'
+        );
       } else {
-        var weblabMods = ["Weblab", "KPPWeblab", "WeblabDataProvider"];
-        var weblabFns = ["getAndTriggerWeblabTreatment", "getWeblabTreatment"];
+        var weblabMods = ['Weblab', 'KPPWeblab', 'WeblabDataProvider'];
+        var weblabFns = ['getAndTriggerWeblabTreatment', 'getWeblabTreatment'];
         for (var m = 0; m < weblabMods.length; m++) {
           for (var f = 0; f < weblabFns.length; f++) {
             restoreMethod(weblabMods[m], weblabFns[f]);
           }
         }
-        extension.log("Scribe 2025 mod disabled by master switch (no hooks applied)");
+        extension.log('Scribe 2025 mod disabled by master switch (no hooks applied)');
       }
     }
 
@@ -468,9 +482,9 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
     });
 
     extension.settingsPages.add({
-      id: "features",
-      title: "Scribe 2025 Features",
-      parent: "mod-manager:mods",
+      id: 'features',
+      title: 'Scribe 2025 Features',
+      parent: 'mod-manager:mods',
       component: Scribe2025Settings
     });
 
@@ -478,7 +492,7 @@ KPPMods.define("scribe-2025-features", function (__kppmods_api__) {
       unsubscribe();
       for (var key in originals) {
         if (Object.prototype.hasOwnProperty.call(originals, key)) {
-          var dot = key.indexOf(".");
+          var dot = key.indexOf('.');
           var mod = NativeModules[key.slice(0, dot)];
           if (mod) {
             try { mod[key.slice(dot + 1)] = originals[key]; } catch (e) {}
