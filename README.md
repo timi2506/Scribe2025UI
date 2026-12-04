@@ -1,5 +1,9 @@
 # Scribe2025UI
 
+## Disclaimer
+This project was fully made with AI due to me having no experience in the depths of KindleOS prior to this, I tested this on my own Kindle Scribe 2022 with 5.20.2 and 5.20.3, I am NOT responsible for any issues caused by this
+
+
 `kppmods` extension (`scribe-2025-features`) that unlocks 2025 Kindle Scribe (3rd Gen / GPC) features on 2022/2024 Kindle Scribe (`bo6`/`po5`) on **Kindle OS 5.20.2 and 5.20.3**, including:
 
 - **Cloud Drive & Workspace**: Google Drive, Microsoft OneDrive, OneNote, Outlook, and Add to Workspace.
