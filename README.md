@@ -88,15 +88,6 @@ The firmware comparison, reverse engineering, and optional handwriting refinemen
    ```
 
 </details>
-
-## Publishing Releases
-
-- **From your machine** (works immediately with a standard `repo`-scoped GitHub token or `gh` CLI):
-  ```sh
-  ./scripts/release.sh v2.0.0-r26 --notes "Release description"
-  ```
-- **Via GitHub Actions**: A ready-to-use workflow template is included at [`scripts/github-release-workflow.yml`](scripts/github-release-workflow.yml). Move or copy it to `.github/workflows/release.yml` (via the GitHub web UI or a token with `workflow` scope) to build and publish GitHub Releases automatically on every `v*` tag push.
-
 ## Installing on Kindle Scribe
 
 Extract the release archive (or copy `scribe-2025-mod-ready/`) to your jailbroken Kindle (with `kppmods` + `kppmods-ui-host` installed) and run:
