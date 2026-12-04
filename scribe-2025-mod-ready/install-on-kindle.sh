@@ -74,3 +74,8 @@ else
     echo "Extension copied to $EXT_DIR/scribe-2025-features."
     echo "Open KPP Mods / Settings -> Extensions on your Kindle to enable 'Scribe 2025 Features', then press Apply."
 fi
+
+if [ -f /etc/upstart/quickstepd.conf ]; then
+    touch /var/local/ENABLE_UX_REFRESH
+    restart quickstepd >/dev/null 2>&1 || true
+fi

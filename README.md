@@ -1,6 +1,14 @@
 # Scribe2025UI
 
-`kppmods` extension (`scribe-2025-features`) that unlocks 2025 Kindle Scribe (3rd Gen / GPC) features on 2022/2024 Kindle Scribe (`bo6`/`po5`), including Google Drive / Microsoft OneDrive / OneNote / Outlook integration, Add to Workspace, Carafe Sidebar & Navigation, Scribe AI, Notebook Insights, and Send/Share to Alexa.
+`kppmods` extension (`scribe-2025-features`) that unlocks 2025 Kindle Scribe (3rd Gen / GPC) features on 2022/2024 Kindle Scribe (`bo6`/`po5`) on **Kindle OS 5.20.2 and 5.20.3**, including:
+
+- **Cloud Drive & Workspace**: Google Drive, Microsoft OneDrive, OneNote, Outlook, and Add to Workspace.
+- **2025 Navigation & Task Switcher**: Carafe / UX Refresh left sidebar, GPC Template Picker, Launchpad, swipe-up from bottom edge to close, and swipe-up-and-hold Task Switcher (5.20.3 `quickstepd`).
+- **Scribe AI & Auto-refine Handwriting**: Scribe AI writing/summarization, Notebook Insights Q&A, AI templates, and real-time Auto-refine handwriting (5.20.3 `RealtimeRefine`, including non-US marketplace bypass; requires `hw_fonts*.f32bin` in `/app/refine/`).
+- **Active Canvas, PDF & Reader Enhancements**: On-image writing, margin expansion, handwritten sticky notes, PDF Blank Page swipe-back fix (`pdfBlankPageFixes`), Auto-neaten PDF annotations, PDF Smart Zoom, large Scribe font tiers, link preview snippets, and open dictionary from infocards.
+- **Search & Alexa Share**: CogniSearch, Sherpa in-book search, Handwriting Search Backport (`HwrSearchBackport`), Pinned Content, and Send/Share to Alexa (Assistant).
+
+> **Note:** Offline microphone dictation on 5.20.3 is not supported on 2022/2024 Scribes because those devices lack the built-in microphone and EdgeAI NPU hardware.
 
 ## Repository Layout
 
@@ -15,7 +23,7 @@
 
 ## Reference Firmware `.bin` Files
 
-The firmware comparison, reverse engineering, and optional handwriting refinement models are based on Amazon Kindle OS **5.20.2** (`048-juno_2002`):
+The firmware comparison, reverse engineering, and optional handwriting refinement models support Amazon Kindle OS **5.20.2** (`048-juno_2002`) and **5.20.3**:
 
 - **Kindle Scribe (2022 / `bellatrix3_barolo`, `4935780048`)**:  
   [update-J2002-bellatrix3_barolo-048-fwo_4935780048.bin](https://d1s31zyz7dcc2d.cloudfront.net/2026/10/27/14c585b5-5751-44e8-9634-392786e6dabb/update-J2002-bellatrix3_barolo-048-fwo_4935780048.bin)
@@ -56,7 +64,7 @@ The firmware comparison, reverse engineering, and optional handwriting refinemen
 ### Build Commands
 
 ```sh
-# Build native .so + main.js from source and create clean dist/scribe-2025-features-v2.0.0-r23.zip:
+# Build native .so + main.js from source and create clean dist/scribe-2025-features-v2.0.0-r26.zip:
 ./scripts/build.sh --clean
 
 # Also package local scribe-2025-mod-ready.zip including extracted refine/*.f32bin:
@@ -81,7 +89,7 @@ The firmware comparison, reverse engineering, and optional handwriting refinemen
 
 - **From your machine** (works immediately with a standard `repo`-scoped GitHub token or `gh` CLI):
   ```sh
-  ./scripts/release.sh v2.0.0-r23 --notes "Release description"
+  ./scripts/release.sh v2.0.0-r26 --notes "Release description"
   ```
 - **Via GitHub Actions**: A ready-to-use workflow template is included at [`scripts/github-release-workflow.yml`](scripts/github-release-workflow.yml). Move or copy it to `.github/workflows/release.yml` (via the GitHub web UI or a token with `workflow` scope) to build and publish GitHub Releases automatically on every `v*` tag push.
 
@@ -92,3 +100,5 @@ Extract the release archive (or copy `scribe-2025-mod-ready/`) to your jailbroke
 ```sh
 sh install-on-kindle.sh
 ```
+
+> **After a Kindle firmware update (e.g. 5.20.2 → 5.20.3):** OTA updates reflash the root filesystem and remove `/app/refine/hw_fonts*.f32bin` and `/app/KPPMainApp/res/KPPUISetting/Alexa_*.svg`. Re-run `sh install-on-kindle.sh` (or re-copy those assets) to restore Auto-refine handwriting and Alexa icons.

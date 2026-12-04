@@ -18,7 +18,6 @@ var FEATURE_GROUPS = {
     truePredicates: [
       ['DeviceFeatureDataProvider', 'is3PCloudDriveIntegrationEnabledOnDevice'],
       ['DeviceFeatureDataProvider', 'isKindlePlannerEnabledOnDevice'],
-      ['DeviceFeatureDataProvider', 'isNotebooksRearchitectureEnabled'],
       ['CloudDriveDataProvider', 'isCloudDriveBPDeviceEnabled'],
       ['CloudDriveDataProvider', 'isAddToWorkspaceEnabled'],
       ['CloudDriveDataProvider', 'isServerSideFilterEnabled'],
@@ -38,12 +37,13 @@ var FEATURE_GROUPS = {
       KINDLE_FEATURE_1416438: 'T1',
       KINDLE_ASSET_PICKER_SEARCH_1438710: 'T1'
     },
-    kftIds: [0x11, 0x21, 0x29, 0x5e, 0x64, 0x67, 0x70, 0x71, 0x72, 0x82, 0x94]
+    kftIds: [0x11, 0x21, 0x29, 0x5e, 0x64, 0x67, 0x70, 0x71, 0x72, 0x82, 0x94],
+    kftIds5203: [0x11, 0x21, 0x28, 0x5e, 0x64, 0x76, 0x77, 0x84, 0x9a]
   },
   scribeAI: {
     title: 'Scribe AI & Notebook Insights',
     description:
-      'Enable Scribe AI handwriting refinement, summarization, AI templates, and Notebook Insights Q&A.',
+      'Enable Scribe AI handwriting refinement, Auto-refine handwriting, summarization, AI templates, and Notebook Insights Q&A.',
     truePredicates: [
       ['NotebookDataProvider', 'isAIGeneratedNotebookTemplatesEnabled'],
       ['ScribeAIDataProvider', 'isScribeAIFeatureEnabled'],
@@ -57,14 +57,16 @@ var FEATURE_GROUPS = {
       KINDLE_FEATURE_SAIT_W_C_1229872: 'T1',
       KINDLE_FEATURE_QNA_W_BW_1279927: 'T1',
       KINDLE_FEATURE_QNA_W_C_1279928: 'T1',
-      KINDLE_FEATURE_AI_TEMPLATES_1371812: 'T1'
+      KINDLE_FEATURE_AI_TEMPLATES_1371812: 'T1',
+      KINDLE_NOTEBOOK_REFINE_TEXT_FEATURE_1454329: 'T1'
     },
-    kftIds: [0x52]
+    kftIds: [0x52],
+    kftIds5203: [0x52, 0x86]
   },
   carafeUI: {
     title: '2025 Carafe Sidebar & Scribe UI',
     description:
-      'Enable the 2025 Carafe left sidebar, GPC template picker, Launchpad, and Chrome UI.',
+      'Enable the 2025 Carafe left sidebar, swipe-up navigation & Task Switcher, GPC template picker, Launchpad, and Chrome UI.',
     truePredicates: [
       ['KPPExportDataProvider', 'isGPCDevice'],
       ['KPPChromeDataProvider', 'isGPC'],
@@ -73,27 +75,49 @@ var FEATURE_GROUPS = {
       ['PlatformUtil', 'IsGPCDeviceType'],
       ['LaunchpadDataProvider', 'IsGPCDevice'],
       ['LaunchpadDataProvider', 'IsEnabled'],
-      ['NotebookDataProvider', 'isGPCNotebookTemplatePickerEnabled']
+      ['NotebookDataProvider', 'isGPCNotebookTemplatePickerEnabled'],
+      ['TutorialDataProvider', 'isCarafeEnabled'],
+      ['TutorialDataProvider', 'isSwipeUpEnabled'],
+      ['TutorialDataProvider', 'isTaskSwitcherEnabled']
     ],
     falsePredicates: [
       ['KPPExportDataProvider', 'isOGDevice'],
       ['PlatformUtil', 'isOGDevice']
     ],
     weblabs: {
-      KINDLE_EINK_NOTEBOOK_METADATA_SYNC_1418293: 'T1'
+      KINDLE_EINK_NOTEBOOK_METADATA_SYNC_1418293: 'T1',
+      KINDLE_FEATURE_1399946: 'T1',
+      KINDLE_FEATURE_1414045: 'T1',
+      KINDLE_FEATURE_1466823: 'T1',
+      KINDLE_EINK_LP_1441021: 'T1'
     },
-    kftIds: [0x16, 0x1d, 0x1e, 0x28, 0x31, 0x35, 0x3d, 0x4e, 0x62, 0x66, 0x85]
+    kftIds: [0x16, 0x1d, 0x1e, 0x28, 0x31, 0x35, 0x3d, 0x4e, 0x62, 0x66, 0x85],
+    kftIds5203: [0x16, 0x1d, 0x1e, 0x27, 0x30, 0x34, 0x3c, 0x62, 0x66, 0x7a, 0x83, 0x87, 0x8e, 0x9f, 0xa3]
   },
   activeCanvas: {
     title: 'Active Canvas & Margin Expansion',
     description:
-      'Write directly on book images, expand margins, and use handwritten sticky notes.',
+      'Write directly on book images, expand margins, auto-neaten PDF annotations, Smart Zoom, and use handwritten sticky notes.',
     truePredicates: [],
     falsePredicates: [],
     weblabs: {
-      KINDLE_FEATURE_1340932: 'T1'
+      KINDLE_FEATURE_1340932: 'T1',
+      KINDLE_FEATURE_1389813: 'T1',
+      KINDLE_FEATURE_1427585: 'T1',
+      KINDLE_FEATURE_1459697: 'T1',
+      KINDLE_YJOP_SMARTZOOM_EINK_1460138: 'T1'
     },
-    kftIds: [0x22, 0x6f, 0x87, 0x8a, 0x8c]
+    kftIds: [0x22, 0x6f, 0x8a, 0x8c],
+    kftIds5203: [0x22, 0x74, 0x8d, 0x8f, 0xa8]
+  },
+  pdfBlankPageFixes: {
+    title: 'PDF Blank Page Swipe-Back Fix',
+    description:
+      'Route YJOP PDFs through the Blank Page ReadingExperience & AnchorResolver path (disables MultiModalYJOP 0x87 / 0x8a). Turn off if it breaks other PDF features.',
+    truePredicates: [],
+    falsePredicates: [],
+    weblabs: {},
+    kftIds: []
   },
   stylusShapes: {
     title: 'Stylus Shapes, Guides & Outlines',
@@ -110,7 +134,8 @@ var FEATURE_GROUPS = {
       KINDLE_FEATURE_1383744: 'T1',
       KINDLE_FEATURE_1236033: 'T1'
     },
-    kftIds: [0x20, 0x2b, 0x2c, 0x43, 0x5c, 0x63, 0x88, 0x8f]
+    kftIds: [0x20, 0x2b, 0x2c, 0x43, 0x5c, 0x63, 0x88, 0x8f],
+    kftIds5203: [0x20, 0x2a, 0x2b, 0x42, 0x5c, 0x63, 0x8b, 0x92]
   },
   cogniSearch: {
     title: 'CogniSearch, Sherpa & Pinned Content',
@@ -124,9 +149,11 @@ var FEATURE_GROUPS = {
       KINDLE_SEARCH_1452660: 'T1',
       KINDLE_SEARCH_1423067: 'T1',
       KINDLE_SEARCH_1423081: 'T1',
-      KINDLE_FEATURE_1387068: 'T1'
+      KINDLE_FEATURE_1387068: 'T1',
+      KINDLE_FEATURE_1478212: 'T1'
     },
-    kftIds: [0x3b, 0x69, 0x6a, 0x6b, 0x6c, 0x74]
+    kftIds: [0x3b, 0x69, 0x6a, 0x6b, 0x6c, 0x74],
+    kftIds5203: [0x3a, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x79]
   },
   alexaShare: {
     title: 'Send & Share to Alexa',
@@ -140,9 +167,11 @@ var FEATURE_GROUPS = {
     weblabs: {
       KINDLE_FEATURE_STA_1339206: 'T1',
       KINDLE_FEATURE_STA_STANDALONE_NOTEBOOK_1346625: 'T1',
-      KINDLE_FEATURE_SHARE_WITH_ALEXA_1437362: 'T1'
+      KINDLE_FEATURE_SHARE_WITH_ALEXA_1437362: 'T1',
+      KINDLE_SHARE_WITH_ALEXA_1476431: 'T1'
     },
-    kftIds: [0x5a, 0x5b, 0x97]
+    kftIds: [0x5a, 0x5b, 0x97],
+    kftIds5203: [0x5a, 0x5b, 0x9d]
   },
   kftMenu: {
     title: 'Kindle Field Test (KFT) Menu',
@@ -157,22 +186,30 @@ var FEATURE_GROUPS = {
     kftIds: []
   },
   notebookTabRearch: {
-    title: 'Notebook Tab Rearchitecture (Exp.)',
+    title: 'Notebook Tab Rearchitecture',
     description:
       'Enable 2025 NotebookTabRearchitecture (0x0b) & isNotebooksRearchitectureEnabled.',
     truePredicates: [
+      ['DeviceFeatureDataProvider', 'isNotebooksRearchitectureEnabled'],
       ['KPPChromeDataProvider', 'isNotebooksRearchitectureEnabled'],
       ['NotebookDataProvider', 'isNotebooksRearchitectureEnabled']
     ],
     falsePredicates: [],
-    weblabs: { KINDLE_FEATURE_1290437: 'T1' },
-    disabledWeblabs: { KINDLE_FEATURE_1290437: 'C' },
-    kftIds: [0x0b]
+    weblabs: {
+      KINDLE_FEATURE_1290437: 'T1',
+      NOTEBOOKS_CONTENT_DB_METADATA_MIGRATION_1477092: 'T1'
+    },
+    disabledWeblabs: {
+      KINDLE_FEATURE_1290437: 'C',
+      NOTEBOOKS_CONTENT_DB_METADATA_MIGRATION_1477092: 'C'
+    },
+    kftIds: [0x0b],
+    kftIds5203: [0x0b]
   },
   libraryRearchIgnite: {
-    title: 'Library Rearchitecture / Ignite (Exp.)',
+    title: 'Library Rearchitecture / Ignite',
     description:
-      'Enable LibraryRearchitecture (0x49) & AM_IGNITE_LIBRARY_REARCH_* weblabs.',
+      'Enable LibraryRearchitecture (0x49 / 0x48) & AM_IGNITE_LIBRARY_REARCH_* weblabs.',
     truePredicates: [],
     falsePredicates: [],
     weblabs: {
@@ -185,11 +222,12 @@ var FEATURE_GROUPS = {
       AM_IGNITE_LIBRARY_REARCH_EINK_1291637: 'C',
       AM_IGNITE_LIBRARY_REARCH_EINK_GPC_1459484: 'C'
     },
-    kftIds: [0x49]
+    kftIds: [0x49],
+    kftIds5203: [0x48]
   },
   workspaceFastSync: {
     title: 'Workspace FastSync Migration (Exp.)',
-    description: 'Enable WorkspaceMigrationToFastSync (0x4b) weblabs.',
+    description: 'Enable WorkspaceMigrationToFastSync (0x4b / 0x4a) weblabs.',
     truePredicates: [],
     falsePredicates: [],
     weblabs: {
@@ -202,15 +240,17 @@ var FEATURE_GROUPS = {
       WORKSPACE_MIGRATION_TO_FASTSYNC_NOGPC_1378947: 'C',
       KINDLE_FEATURE_1354079: 'C'
     },
-    kftIds: [0x4b]
+    kftIds: [0x4b],
+    kftIds5203: [0x4a]
   },
   libraryFastSync: {
     title: 'Library FastSync Ereader (Exp.)',
-    description: 'Enable LibraryFastSyncEreader (0x4d).',
+    description: 'Enable LibraryFastSyncEreader (0x4d / 0x4c).',
     truePredicates: [],
     falsePredicates: [],
     weblabs: {},
-    kftIds: [0x4d]
+    kftIds: [0x4d],
+    kftIds5203: [0x4c]
   }
 };
 
@@ -220,11 +260,12 @@ var SETTING_ORDER = [
   ['carafeUI', true],
   ['alexaShare', true],
   ['activeCanvas', true],
+  ['pdfBlankPageFixes', true],
   ['stylusShapes', true],
   ['cogniSearch', true],
   ['kftMenu', false],
-  ['notebookTabRearch', false],
-  ['libraryRearchIgnite', false],
+  ['notebookTabRearch', true],
+  ['libraryRearchIgnite', true],
   ['workspaceFastSync', false],
   ['libraryFastSync', false]
 ];
@@ -289,7 +330,8 @@ function Scribe2025Settings(props) {
       '[ -f /var/local/kindle-opkg/env ] && . /var/local/kindle-opkg/env; ' +
         'if command -v kppmod >/dev/null 2>&1; then kppmod reload scribe-2025-features; ' +
         'elif [ -x /var/run/eink-sdk/usr/bin/kppmod ]; then /var/run/eink-sdk/usr/bin/kppmod reload scribe-2025-features; ' +
-        'else restart kppmainapp; fi',
+        'else restart kppmainapp; fi; ' +
+        '[ -f /etc/upstart/quickstepd.conf ] && restart quickstepd >/dev/null 2>&1 || true',
       { user: 'root', timeout: 30 }
     ).then(
       function () { setReloading(false); },
@@ -423,6 +465,8 @@ export function activate(extension) {
   }
 
   function applySettings() {
+    var fw = typeof extension.firmware === 'string' ? extension.firmware : '';
+    var is5203 = fw.indexOf('5.20.3') === 0;
     var masterEnabled = !!extension.settings.get('enabled', true);
     var nextWeblabs = {};
     var kft = NativeModules.KPPFieldTestDataProvider;
@@ -448,8 +492,14 @@ export function activate(extension) {
         }
         copyInto(nextWeblabs, group.weblabs);
       } else {
-        for (var rt = 0; rt < group.truePredicates.length; rt++) {
-          restoreMethod(group.truePredicates[rt][0], group.truePredicates[rt][1]);
+        if (masterEnabled && key === 'kftMenu') {
+          for (var ft = 0; ft < group.truePredicates.length; ft++) {
+            setMethod(group.truePredicates[ft][0], group.truePredicates[ft][1], function () { return false; });
+          }
+        } else {
+          for (var rt = 0; rt < group.truePredicates.length; rt++) {
+            restoreMethod(group.truePredicates[rt][0], group.truePredicates[rt][1]);
+          }
         }
         for (var rf = 0; rf < group.falsePredicates.length; rf++) {
           restoreMethod(group.falsePredicates[rf][0], group.falsePredicates[rf][1]);
@@ -458,18 +508,32 @@ export function activate(extension) {
           copyInto(nextWeblabs, group.disabledWeblabs);
         }
       }
-      if (masterEnabled && hasKft && group.kftIds.length) {
-        for (var k = 0; k < group.kftIds.length; k++) {
-          try { kft.setFeatureStatus(group.kftIds[k], enabled); } catch (e) {}
+      var ids = is5203 && group.kftIds5203 ? group.kftIds5203 : group.kftIds;
+      if (masterEnabled && hasKft && ids.length) {
+        for (var k = 0; k < ids.length; k++) {
+          try { kft.setFeatureStatus(ids[k], enabled); } catch (e) {}
         }
       }
+    }
+
+    if (masterEnabled && hasKft) {
+      var activeCanvasEnabled = !!extension.settings.get('activeCanvas', true);
+      var pdfBlankPageFixesEnabled = !!extension.settings.get('pdfBlankPageFixes', true);
+      var multiModalId = is5203 ? 0x8a : 0x87;
+      try { kft.setFeatureStatus(multiModalId, activeCanvasEnabled && !pdfBlankPageFixesEnabled); } catch (e) {}
     }
 
     activeWeblabs = nextWeblabs;
     if (masterEnabled) {
       installWeblabHooks();
       extension.log(
-        'Scribe 2025 features applied (' + enabledCount + '/' + SETTING_ORDER.length + ' groups enabled)'
+        'Scribe 2025 features applied (' +
+          enabledCount +
+          '/' +
+          SETTING_ORDER.length +
+          ' groups enabled, fw=' +
+          (fw || 'unknown') +
+          ')'
       );
     } else {
       var weblabMods = ['Weblab', 'KPPWeblab', 'WeblabDataProvider'];

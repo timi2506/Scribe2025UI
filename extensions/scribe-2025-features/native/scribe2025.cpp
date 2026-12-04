@@ -99,13 +99,15 @@ bool g_scribeAI = true;
 bool g_carafeUI = true;
 bool g_alexaShare = true;
 bool g_activeCanvas = true;
+bool g_pdfBlankPageFixes = true;
 bool g_stylusShapes = true;
 bool g_cogniSearch = true;
 bool g_kftMenu = false;
-bool g_notebookTabRearch = false;
-bool g_libraryRearchIgnite = false;
+bool g_notebookTabRearch = true;
+bool g_libraryRearchIgnite = true;
 bool g_workspaceFastSync = false;
 bool g_libraryFastSync = false;
+bool g_is5203 = false;
 
 bool inKpp() {
     static int cached = -1;
@@ -219,6 +221,7 @@ void syncKftFeatureToggles() {
     static constexpr const char *kScribeAI[] = {
         "KPPReaderStandaloneNotebook",
         "ScribeAIWritingBW",
+        "RealtimeRefine",
     };
     static constexpr const char *kCarafeUI[] = {
         "BrowseByWidget",
@@ -231,14 +234,23 @@ void syncKftFeatureToggles() {
         "LibraryGenres",
         "KPPChrome",
         "CarafeNavigation",
+        "UxRefreshNavigation",
+        "UxRefreshTaskSwitcher",
+        "SystemGestureSwipeUp",
+        "OpenDictionaryFromInfocard",
+        "FontSizeLargeTiersScribe",
+        "LinkPreviewSnippet",
         "CreateNotebookV2",
     };
     static constexpr const char *kActiveCanvas[] = {
         "OnImageWriting",
         "YJOPHandwrittenStickyNotes",
-        "MultiModalYJOP",
         "YjopStructuredAnnotations",
         "YjopMarginExpansion",
+        "YjopSmartZoom",
+    };
+    static constexpr const char *kMultiModalYjop[] = {
+        "MultiModalYJOP",
     };
     static constexpr const char *kStylusShapes[] = {
         "Outlines",
@@ -257,11 +269,15 @@ void syncKftFeatureToggles() {
         "LibraryIndexerSearch",
         "LibraryIndexerData",
         "SherpaInBookSearch",
+        "HwrSearchBackport",
     };
     static constexpr const char *kAlexaShare[] = {
         "SendToAlexaPdocs",
         "SendToAlexaStandAloneNotebooks",
         "ShareWithAlexa",
+        "SendToAssistantPdocs",
+        "SendToAssistantStandaloneNotebooks",
+        "ShareWithAssistant",
     };
     static constexpr const char *kNotebookTabRearch[] = {
         "NotebookTabRearchitecture",
@@ -284,6 +300,8 @@ void syncKftFeatureToggles() {
                     g_masterEnabled && g_carafeUI);
     syncToggleGroup(kActiveCanvas, sizeof(kActiveCanvas) / sizeof(kActiveCanvas[0]),
                     g_masterEnabled && g_activeCanvas);
+    syncToggleGroup(kMultiModalYjop, sizeof(kMultiModalYjop) / sizeof(kMultiModalYjop[0]),
+                    g_masterEnabled && g_activeCanvas && !g_pdfBlankPageFixes);
     syncToggleGroup(kStylusShapes, sizeof(kStylusShapes) / sizeof(kStylusShapes[0]),
                     g_masterEnabled && g_stylusShapes);
     syncToggleGroup(kCogniSearch, sizeof(kCogniSearch) / sizeof(kCogniSearch[0]),
@@ -303,10 +321,24 @@ void syncKftFeatureToggles() {
         ensureFlagFile("/var/local/ENABLE_CARAFE");
         ensureFlagFile("/var/local/ENABLE_KPP_CHROME");
         ensureFlagFile("/var/local/ENABLE_LIBRARY_GENRES");
+        ensureFlagFile("/var/local/ENABLE_UX_REFRESH");
     } else {
         unlink("/var/local/ENABLE_CARAFE");
         unlink("/var/local/ENABLE_KPP_CHROME");
         unlink("/var/local/ENABLE_LIBRARY_GENRES");
+        unlink("/var/local/ENABLE_UX_REFRESH");
+    }
+    if (g_masterEnabled && g_libraryRearchIgnite) {
+        ensureFlagFile("/var/local/LIBRARY_REARCH_READY");
+    } else {
+        unlink("/var/local/LIBRARY_REARCH_READY");
+    }
+}
+
+void detectFirmware() {
+    char buf[128];
+    if (readFileSmall("/etc/prettyversion.txt", buf, sizeof(buf))) {
+        g_is5203 = (strstr(buf, "5.20.3") != nullptr);
     }
 }
 
@@ -344,11 +376,12 @@ void loadSettings(const kppmod_context_v2 *context) {
     g_carafeUI = parseJsonBool(json, "carafeUI", true);
     g_alexaShare = parseJsonBool(json, "alexaShare", true);
     g_activeCanvas = parseJsonBool(json, "activeCanvas", true);
+    g_pdfBlankPageFixes = parseJsonBool(json, "pdfBlankPageFixes", true);
     g_stylusShapes = parseJsonBool(json, "stylusShapes", true);
     g_cogniSearch = parseJsonBool(json, "cogniSearch", true);
     g_kftMenu = parseJsonBool(json, "kftMenu", false);
-    g_notebookTabRearch = parseJsonBool(json, "notebookTabRearch", false);
-    g_libraryRearchIgnite = parseJsonBool(json, "libraryRearchIgnite", false);
+    g_notebookTabRearch = parseJsonBool(json, "notebookTabRearch", true);
+    g_libraryRearchIgnite = parseJsonBool(json, "libraryRearchIgnite", true);
     g_workspaceFastSync = parseJsonBool(json, "workspaceFastSync", false);
     g_libraryFastSync = parseJsonBool(json, "libraryFastSync", false);
 }
@@ -356,6 +389,80 @@ void loadSettings(const kppmod_context_v2 *context) {
 bool shouldForceEnableFeature(int featureId) {
     if (!g_masterEnabled) {
         return false;
+    }
+    if (g_is5203) {
+        switch (featureId) {
+        case 0x0b: // NotebookTabRearchitecture
+            return g_notebookTabRearch;
+        case 0x0f: // KPPReaderStandaloneNotebook
+        case 0x52: // ScribeAIWritingBW
+        case 0x86: // RealtimeRefine
+            return g_scribeAI;
+        case 0x11: // ThirdPartyCloudDriveIntegrationEnable
+        case 0x21: // AddToWorkspace
+        case 0x28: // FavoritesInWorkspace
+        case 0x5e: // OneDriveFilter
+        case 0x64: // CloudDriveWorkspaceIngress
+        case 0x76: // CLOUDDRIVE_BP_DEVICE
+        case 0x77: // ADDTOWORKSPACE_BP
+        case 0x84: // WorkspaceSuggestedFilters
+        case 0x9a: // AssetPickerSearch
+            return g_cloudDrive;
+        case 0x16: // BrowseByWidget
+        case 0x1d: // AnnotationNotebookS
+        case 0x1e: // StandaloneNotebookPageManagement
+        case 0x27: // HomeLaunchpad
+        case 0x30: // PDOC_THUMBNAILS
+        case 0x34: // UCM-QN
+        case 0x3c: // GPCNotebookTemplatePicker
+        case 0x62: // KPPChrome
+        case 0x66: // UxRefreshNavigation
+        case 0x7a: // SystemGestureSwipeUp
+        case 0x83: // OpenDictionaryFromInfocard
+        case 0x87: // CreateNotebookV2
+        case 0x8e: // FontSizeLargeTiersScribe
+        case 0x9f: // UxRefreshTaskSwitcher
+        case 0xa3: // LinkPreviewSnippet
+            return g_carafeUI;
+        case 0x20: // Outlines
+        case 0x2a: // PremiumStylusShape
+        case 0x2b: // NotebookToolbarAutoRefineShapeToggle
+        case 0x42: // CloudShapes
+        case 0x5c: // StandaloneNotebookPageColorSetting
+        case 0x63: // LassoCabV2
+        case 0x8b: // NotebookLineAngleGuides
+        case 0x92: // NotebookNewShapes
+            return g_stylusShapes;
+        case 0x22: // OnImageWriting
+        case 0x74: // YJOPHandwrittenStickyNotes
+        case 0x8d: // YjopStructuredAnnotations
+        case 0x8f: // YjopMarginExpansion
+        case 0x90: // YjopBlankPage
+        case 0xa8: // YjopSmartZoom
+            return g_activeCanvas;
+        case 0x8a: // MultiModalYJOP
+            return g_activeCanvas && !g_pdfBlankPageFixes;
+        case 0x3a: // PinnableContent
+        case 0x69: // HwrSearchBackport
+        case 0x6a: // NativeStoreSearch
+        case 0x6b: // CogniSearch
+        case 0x6c: // LibraryIndexerSearch
+        case 0x6d: // LibraryIndexerData
+        case 0x79: // SherpaInBookSearch
+            return g_cogniSearch;
+        case 0x48: // LibraryRearchitecture
+            return g_libraryRearchIgnite;
+        case 0x4a: // WorkspaceMigrationToFastSync
+            return g_workspaceFastSync;
+        case 0x4c: // LibraryFastSyncEreader
+            return g_libraryFastSync;
+        case 0x5a: // SendToAssistantPdocs
+        case 0x5b: // SendToAssistantStandaloneNotebooks
+        case 0x9d: // ShareWithAssistant
+            return g_alexaShare;
+        default:
+            return false;
+        }
     }
     switch (featureId) {
     case 0x0b: // NotebookTabRearchitecture
@@ -398,10 +505,12 @@ bool shouldForceEnableFeature(int featureId) {
         return g_stylusShapes;
     case 0x22: // OnImageWriting
     case 0x6f: // YJOPHandwrittenStickyNotes
-    case 0x87: // MultiModalYJOP
     case 0x8a: // YjopStructuredAnnotations
     case 0x8c: // YjopMarginExpansion
+    case 0x8d: // YjopBlankPage
         return g_activeCanvas;
+    case 0x87: // MultiModalYJOP
+        return g_activeCanvas && !g_pdfBlankPageFixes;
     case 0x3b: // PinnableContent
     case 0x69: // NativeStoreSearch
     case 0x6a: // CogniSearch
@@ -582,6 +691,237 @@ int patchKftEnable(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
     return 0;
 }
 
+struct ExactSigGate {
+    const uint8_t *sig = nullptr;
+    size_t sigLen = 0;
+    size_t patchOffset = 0;
+    unsigned char *address = nullptr;
+    unsigned matches = 0;
+};
+
+int findExactSig(dl_phdr_info *image, size_t, void *opaque) {
+    if (image->dlpi_name && *image->dlpi_name) {
+        return 0;
+    }
+    auto &gate = *static_cast<ExactSigGate *>(opaque);
+    for (unsigned i = 0; i < image->dlpi_phnum; ++i) {
+        const auto &p = image->dlpi_phdr[i];
+        if (p.p_type != PT_LOAD || (p.p_flags & (PF_R | PF_X)) != (PF_R | PF_X)) {
+            continue;
+        }
+        auto *begin = reinterpret_cast<unsigned char *>(image->dlpi_addr + p.p_vaddr);
+        auto *end = begin + p.p_memsz;
+        auto *it = begin;
+        while ((it = findBytes(it, end, gate.sig, gate.sigLen)) != end) {
+            gate.address = it + gate.patchOffset;
+            ++gate.matches;
+            it += 2;
+        }
+    }
+    return 1;
+}
+
+int patchThumbBytes(const kppmod_api_v2 *api, const kppmod_context_v2 *context,
+                    const char *claimName, const uint8_t *sig, size_t sigLen,
+                    size_t patchOffset, const void *patchData, size_t patchLen,
+                    const char *logMsg, bool *didPatch = nullptr) {
+    if (didPatch) {
+        *didPatch = false;
+    }
+    ExactSigGate gate;
+    gate.sig = sig;
+    gate.sigLen = sigLen;
+    gate.patchOffset = patchOffset;
+    dl_iterate_phdr(findExactSig, &gate);
+    if (gate.matches != 1 || !gate.address) {
+        return 0;
+    }
+    if (api->claim_hook(context, claimName, gate.address)) {
+        return 16;
+    }
+    const auto pageSize = static_cast<uintptr_t>(sysconf(_SC_PAGESIZE));
+    const auto page = reinterpret_cast<uintptr_t>(gate.address) & ~(pageSize - 1);
+    const auto end = (reinterpret_cast<uintptr_t>(gate.address) + patchLen + pageSize - 1) &
+                     ~(pageSize - 1);
+    if (mprotect(reinterpret_cast<void *>(page), end - page,
+                 PROT_READ | PROT_WRITE | PROT_EXEC)) {
+        return 13;
+    }
+    memcpy(gate.address, patchData, patchLen);
+    __builtin___clear_cache(reinterpret_cast<char *>(gate.address),
+                            reinterpret_cast<char *>(gate.address + patchLen));
+    mprotect(reinterpret_cast<void *>(page), end - page, PROT_READ | PROT_EXEC);
+    api->log(context, LOG_INFO, logMsg);
+    if (didPatch) {
+        *didPatch = true;
+    }
+    return 0;
+}
+
+// Patch FeatureConfig's Feature 0x0b (NotebookTabRearchitecture) gate (0x028d2866 in 5.20.2,
+// 0x0287abca in 5.20.3) where `cbnz r0, ...` skips `"enabled"` on 2022/2024 Scribe, to `b ...` (`"enabled"`).
+int patchNotebookTabRearch(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
+    static constexpr uint8_t kSig[] = {
+        0x0a, 0x23, 0xc6, 0xf8, 0x14, 0x32, 0xff, 0xf7, 0x95, 0xfc, 0xfc, 0xf7,
+        0x9f, 0xfe, 0x10, 0xb9, 0xfc, 0xf7, 0xa5, 0xfe, 0x58, 0xb9, 0xdf, 0xf8
+    };
+    constexpr uint16_t bEnabled = 0xe00e; // b 0x28d2886 ("enabled")
+    bool matched = false;
+    const int r = patchThumbBytes(api, context, "scribe2025.notebooks.tab_rearchitecture",
+                                  kSig, sizeof(kSig), 14, &bEnabled, sizeof(bEnabled),
+                                  "Patched FeatureConfig NotebookTabRearchitecture (0x0b) to enabled",
+                                  &matched);
+    if (matched) {
+        return r;
+    }
+    static constexpr uint8_t kSig5203[] = {
+        0xff, 0xf7, 0x83, 0xfc, 0xfc, 0xf7, 0x1d, 0xfd, 0x10, 0xb9, 0xfc, 0xf7,
+        0x23, 0xfd, 0x58, 0xb9, 0xdf, 0xf8, 0xdc, 0x19, 0x79, 0x44, 0x0d, 0xf5
+    };
+    return patchThumbBytes(api, context, "scribe2025.notebooks.tab_rearchitecture",
+                           kSig5203, sizeof(kSig5203), 8, &bEnabled, sizeof(bEnabled),
+                           "Patched FeatureConfig NotebookTabRearchitecture (0x0b) to enabled");
+}
+
+// Patch FeatureConfig's LibraryRearchitecture gate (0x49 @ 0x028d3bfc in 5.20.2,
+// 0x48 @ 0x0287bf76 in 5.20.3) where `cbnz r0, ...` skips `"enabled"` unless GPC/OG, to `b ...` (`"enabled"`).
+int patchLibraryRearch(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
+    static constexpr uint8_t kSig[] = {
+        0xfe, 0xf7, 0xca, 0xfa, 0xfb, 0xf7, 0x02, 0xfb, 0x90, 0xb9, 0xfb, 0xf7,
+        0x3d, 0xfb, 0x98, 0xb9, 0xfb, 0xf7, 0xea, 0xfc, 0xa0, 0xb9, 0xfb, 0xf7
+    };
+    constexpr uint16_t bEnabled = 0xe012; // b 0x28d3c24 ("enabled")
+    bool matched = false;
+    const int r = patchThumbBytes(api, context, "scribe2025.library.rearchitecture",
+                                  kSig, sizeof(kSig), 8, &bEnabled, sizeof(bEnabled),
+                                  "Patched FeatureConfig LibraryRearchitecture (0x49) to enabled",
+                                  &matched);
+    if (matched) {
+        return r;
+    }
+    static constexpr uint8_t kSig5203[] = {
+        0xc3, 0xf8, 0xf8, 0x27, 0xfe, 0xf7, 0xad, 0xfa, 0xfb, 0xf7, 0x29, 0xf9,
+        0xa8, 0xb9, 0xfb, 0xf7, 0x64, 0xf9, 0xb0, 0xb9, 0xfb, 0xf7, 0x5d, 0xfb
+    };
+    constexpr uint16_t bEnabled5203 = 0xe015; // b 0x287bfa4 ("enabled")
+    return patchThumbBytes(api, context, "scribe2025.library.rearchitecture",
+                           kSig5203, sizeof(kSig5203), 12, &bEnabled5203, sizeof(bEnabled5203),
+                           "Patched FeatureConfig LibraryRearchitecture (0x48) to enabled");
+}
+
+// Patch NotetakingFeatureManager::isBlankPageEnabled() (0x017b3ea0 in 5.20.2, 0x018a5240 in 5.20.3)
+// to return bookFormatIsYJOP() directly, bypassing Feature 0x8d (5.20.2) / 0x90 (5.20.3),
+// and patch KUXToolbar::KUXToolbar() (0x01a63e8a in 5.20.2, 0x01b7cd6a in 5.20.3) so template 5
+// receives true for Blank Page when building the toolbar options.
+int patchPdfBlankPage(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
+    static constexpr uint8_t kSig[] = {
+        0x10, 0xb5, 0x04, 0x46, 0xff, 0xf7, 0xa5, 0xff,
+        0x30, 0xb1, 0x8d, 0x21, 0x60, 0x69, 0xbd, 0xe8,
+        0x10, 0x40, 0x03, 0x68, 0x9b, 0x68, 0x18, 0x47,
+        0x10, 0xbd
+    };
+    constexpr uint16_t popR4Pc = 0xbd10; // return bookFormatIsYJOP() directly
+    bool matched1 = false;
+    int r1 = patchThumbBytes(api, context, "scribe2025.yjop.blank_page",
+                             kSig, sizeof(kSig), 8, &popR4Pc, sizeof(popR4Pc),
+                             "Patched NotetakingFeatureManager::isBlankPageEnabled for YJOP PDFs",
+                             &matched1);
+    if (!matched1) {
+        static constexpr uint8_t kSig5203[] = {
+            0x10, 0xb5, 0x04, 0x46, 0xff, 0xf7, 0xac, 0xff,
+            0x30, 0xb1, 0x90, 0x21, 0x60, 0x69, 0xbd, 0xe8,
+            0x10, 0x40, 0x03, 0x68, 0x9b, 0x68, 0x18, 0x47,
+            0x10, 0xbd
+        };
+        r1 = patchThumbBytes(api, context, "scribe2025.yjop.blank_page",
+                             kSig5203, sizeof(kSig5203), 8, &popR4Pc, sizeof(popR4Pc),
+                             "Patched NotetakingFeatureManager::isBlankPageEnabled for YJOP PDFs");
+    }
+
+    static constexpr uint8_t kToolbarSig[] = {
+        0x28, 0x46, 0x6b, 0xf2, 0xa5, 0xd4, 0x8d, 0x21,
+        0x28, 0x46, 0x6b, 0xf2, 0x79, 0xd4, 0x8d, 0xf8,
+        0x3b, 0x00, 0x28, 0x46, 0x6b, 0xf2, 0x7e, 0xd4
+    };
+    constexpr uint16_t retTrueToolbar[] = {0x2001, 0xbf00}; // movs r0, #1; nop
+    bool matched2 = false;
+    int r2 = patchThumbBytes(api, context, "scribe2025.yjop.blank_page_toolbar",
+                             kToolbarSig, sizeof(kToolbarSig), 10,
+                             retTrueToolbar, sizeof(retTrueToolbar),
+                             "Patched KUXToolbar::KUXToolbar Blank Page (0x8d) flag for YJOP PDFs",
+                             &matched2);
+    if (!matched2) {
+        static constexpr uint8_t kToolbarSig5203[] = {
+            0x28, 0x46, 0xfa, 0xf0, 0x65, 0xd5, 0x90, 0x21,
+            0x28, 0x46, 0xfa, 0xf0, 0x39, 0xd5, 0x8d, 0xf8,
+            0x3f, 0x00, 0x28, 0x46, 0xfa, 0xf0, 0x3e, 0xd5
+        };
+        r2 = patchThumbBytes(api, context, "scribe2025.yjop.blank_page_toolbar",
+                             kToolbarSig5203, sizeof(kToolbarSig5203), 10,
+                             retTrueToolbar, sizeof(retTrueToolbar),
+                             "Patched KUXToolbar::KUXToolbar Blank Page (0x90) flag for YJOP PDFs");
+    }
+    return r1 ? r1 : r2;
+}
+
+// Patch NotetakingFeatureManager::isMultiModalYJOPEnabled() (0x017b3e86 in 5.20.2, 0x018a5226 in 5.20.3)
+// to return false when pdfBlankPageFixes is enabled, routing YJOP PDFs through
+// setupLegacyReadingExperiencePath (which wires GetYJOPBlankPageNoteProviderQuery,
+// SetReadingExperienceQuery, and SetYJOPBlankPageAnchorResolverQuery).
+int patchPdfBlankPageFixes(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
+    static constexpr uint8_t kSig[] = {
+        0x10, 0xb5, 0x04, 0x46, 0xff, 0xf7, 0xb2, 0xff,
+        0x30, 0xb1, 0x87, 0x21, 0x60, 0x69, 0xbd, 0xe8,
+        0x10, 0x40, 0x03, 0x68, 0x9b, 0x68, 0x18, 0x47
+    };
+    constexpr uint16_t retFalse[] = {0x2000, 0x4770}; // movs r0, #0; bx lr
+    bool matched = false;
+    const int r = patchThumbBytes(api, context, "scribe2025.yjop.blank_page_fixes",
+                                  kSig, sizeof(kSig), 0, retFalse, sizeof(retFalse),
+                                  "Patched NotetakingFeatureManager::isMultiModalYJOPEnabled to false for Blank Page ReadingExperience wiring",
+                                  &matched);
+    if (matched) {
+        return r;
+    }
+    static constexpr uint8_t kSig5203[] = {
+        0x10, 0xb5, 0x04, 0x46, 0xff, 0xf7, 0xb9, 0xff,
+        0x30, 0xb1, 0x8a, 0x21, 0x60, 0x69, 0xbd, 0xe8,
+        0x10, 0x40, 0x03, 0x68, 0x9b, 0x68, 0x18, 0x47
+    };
+    return patchThumbBytes(api, context, "scribe2025.yjop.blank_page_fixes",
+                           kSig5203, sizeof(kSig5203), 0, retFalse, sizeof(retFalse),
+                           "Patched NotetakingFeatureManager::isMultiModalYJOPEnabled to false for Blank Page ReadingExperience wiring");
+}
+
+// Patch ksdk::notebooks::feature::FeatureUtils::IsNotebooksMetadataMigrationEnabled()
+// (0x028c2928 in 5.20.2) to return true, allowing NotebooksMetadataMigrationHandler to
+// migrate legacy /var/local/ksdk.content.db notebooks/folders into /var/local/ksdk.asset.db.
+int patchNotebooksMetadataMigration(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
+    static constexpr uint8_t kSig[] = {
+        0x40, 0x68, 0x3e, 0x21, 0x10, 0xb5, 0x03, 0x68, 0x9b, 0x68, 0x98, 0x47,
+        0x05, 0x4a, 0x04, 0x46, 0x05, 0x49, 0x03, 0x46, 0x04, 0x20, 0x7a, 0x44
+    };
+    constexpr uint16_t retTrue[] = {0x2001, 0x4770}; // movs r0, #1; bx lr
+    return patchThumbBytes(api, context, "scribe2025.notebooks.metadata_migration",
+                           kSig, sizeof(kSig), 0, retTrue, sizeof(retTrue),
+                           "Patched FeatureUtils::IsNotebooksMetadataMigrationEnabled to return true");
+}
+
+// Patch NotetakingFeatureManager::isRealtimeRefineEnabled() const (0x018a4e3c in 5.20.3)
+// US marketplace check ("ATVPDKIKX0DER" at 0x018a4f28, `cbz r4, 0x018a4f84` at +18)
+// to unconditionally jump to Feature 0x86 check (`b 0x018a4f84`).
+int patchRealtimeRefineMarketplace(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
+    static constexpr uint8_t kSig5203[] = {
+        0x26, 0x49, 0x40, 0x46, 0x79, 0x44, 0xe5, 0xf4,
+        0x24, 0xe1, 0x04, 0x46, 0x40, 0x46, 0xe5, 0xf4,
+        0xa6, 0xe0, 0x1c, 0xb3, 0x22, 0x4a, 0x04, 0x20
+    };
+    constexpr uint16_t bCheckFeature = 0xe023; // b 0x18a4f84
+    return patchThumbBytes(api, context, "scribe2025.scribeai.realtime_refine_marketplace",
+                           kSig5203, sizeof(kSig5203), 18, &bCheckFeature, sizeof(bCheckFeature),
+                           "Patched NotetakingFeatureManager::isRealtimeRefineEnabled US marketplace check");
+}
+
 bool callNextBool0(void *self, const char *sym) {
     using Fn = bool (*)(void *);
     const auto orig = reinterpret_cast<Fn>(dlsym(RTLD_NEXT, sym));
@@ -662,7 +1002,7 @@ _ZN11KPPSettings25DeviceFeatureDataProvider30isKindlePlannerEnabledOnDeviceEv(
 extern "C" __attribute__((visibility("default"))) bool
 _ZN11KPPSettings25DeviceFeatureDataProvider32isNotebooksRearchitectureEnabledEv(
     void *self) {
-    if (g_masterEnabled && g_cloudDrive) {
+    if (g_masterEnabled && g_notebookTabRearch) {
         return true;
     }
     return callNextBool0(
@@ -791,6 +1131,43 @@ _ZN3kpp4home21LaunchpadDataProvider9IsEnabledEv(void *self) {
     return callNextBool0(self, "_ZN3kpp4home21LaunchpadDataProvider9IsEnabledEv");
 }
 
+// KPPHomeApp::TutorialDataProvider::isCarafeEnabled() (added in 5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN10KPPHomeApp20TutorialDataProvider15isCarafeEnabledEv(void *self) {
+    if (g_masterEnabled && g_carafeUI) {
+        return true;
+    }
+    return callNextBool0(self, "_ZN10KPPHomeApp20TutorialDataProvider15isCarafeEnabledEv");
+}
+
+// KPPHomeApp::TutorialDataProvider::isSwipeUpEnabled() (added in 5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN10KPPHomeApp20TutorialDataProvider16isSwipeUpEnabledEv(void *self) {
+    if (g_masterEnabled && g_carafeUI) {
+        return true;
+    }
+    return callNextBool0(self, "_ZN10KPPHomeApp20TutorialDataProvider16isSwipeUpEnabledEv");
+}
+
+// KPPHomeApp::TutorialDataProvider::isTaskSwitcherEnabled() (added in 5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN10KPPHomeApp20TutorialDataProvider21isTaskSwitcherEnabledEv(void *self) {
+    if (g_masterEnabled && g_carafeUI) {
+        return true;
+    }
+    return callNextBool0(self, "_ZN10KPPHomeApp20TutorialDataProvider21isTaskSwitcherEnabledEv");
+}
+
+// KPPTaskSwitcher::TaskSwitcherNativeModule::isCarafeTaskSwitcherEnabled() (added in 5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN15KPPTaskSwitcher24TaskSwitcherNativeModule27isCarafeTaskSwitcherEnabledEv(void *self) {
+    if (g_masterEnabled && g_carafeUI) {
+        return true;
+    }
+    return callNextBool0(
+        self, "_ZN15KPPTaskSwitcher24TaskSwitcherNativeModule27isCarafeTaskSwitcherEnabledEv");
+}
+
 // KPPNotebook::Notebook::NotebookDataProvider::isGPCNotebookTemplatePickerEnabled()
 extern "C" __attribute__((visibility("default"))) bool
 _ZN11KPPNotebook8Notebook20NotebookDataProvider34isGPCNotebookTemplatePickerEnabledEv(
@@ -876,6 +1253,28 @@ _ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl27isCarafeTaskSwitcherEnab
     }
     return callNextBool0(
         self, "_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl27isCarafeTaskSwitcherEnabledEv");
+}
+
+// krpp::feature::featureFlags::ReaderFeatureFlagsImpl::isSystemBottomGestureEnabled() (5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl28isSystemBottomGestureEnabledEv(
+    void *self) {
+    if (g_masterEnabled && g_carafeUI) {
+        return true;
+    }
+    return callNextBool0(
+        self, "_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl28isSystemBottomGestureEnabledEv");
+}
+
+// krpp::feature::featureFlags::ReaderFeatureFlagsImpl::isRealtimeRefineEnabled() (5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl23isRealtimeRefineEnabledEv(
+    void *self) {
+    if (g_masterEnabled && g_scribeAI) {
+        return true;
+    }
+    return callNextBool0(
+        self, "_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl23isRealtimeRefineEnabledEv");
 }
 
 // krpp::feature::featureFlags::ReaderFeatureFlagsImpl::isFeatureEnabled(Feature)
@@ -966,6 +1365,17 @@ _ZN11KPPScribeAI20ScribeAIDataProvider26isAIImageGenerationEnabledEv(void *self)
         self, "_ZN11KPPScribeAI20ScribeAIDataProvider26isAIImageGenerationEnabledEv");
 }
 
+// krpp::feature::featureFlags::ReaderFeatureFlagsImpl::isAIImageGenerationEnabled() (added in 5.20.3)
+extern "C" __attribute__((visibility("default"))) bool
+_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl26isAIImageGenerationEnabledEv(
+    void *self) {
+    if (g_masterEnabled && g_scribeAI) {
+        return true;
+    }
+    return callNextBool0(
+        self, "_ZN4krpp7feature12featureFlags22ReaderFeatureFlagsImpl26isAIImageGenerationEnabledEv");
+}
+
 // KPPScribeAI::ScribeAIDataProvider::isOGDevice()
 extern "C" __attribute__((visibility("default"))) bool
 _ZN11KPPScribeAI20ScribeAIDataProvider10isOGDeviceEv(void *self) {
@@ -979,8 +1389,8 @@ _ZN11KPPScribeAI20ScribeAIDataProvider10isOGDeviceEv(void *self) {
 // KPPFieldTest::FieldTestDataProvider::isKFTEnabled()
 extern "C" __attribute__((visibility("default"))) bool
 _ZN12KPPFieldTest21FieldTestDataProvider12isKFTEnabledEv(void *self) {
-    if (g_masterEnabled && g_kftMenu) {
-        return true;
+    if (g_masterEnabled) {
+        return g_kftMenu;
     }
     return callNextBool0(
         self, "_ZN12KPPFieldTest21FieldTestDataProvider12isKFTEnabledEv");
@@ -989,8 +1399,8 @@ _ZN12KPPFieldTest21FieldTestDataProvider12isKFTEnabledEv(void *self) {
 // KPPFieldTest::FieldTestDataProvider::isDeviceEnrolled()
 extern "C" __attribute__((visibility("default"))) bool
 _ZN12KPPFieldTest21FieldTestDataProvider16isDeviceEnrolledEv(void *self) {
-    if (g_masterEnabled && g_kftMenu) {
-        return true;
+    if (g_masterEnabled) {
+        return g_kftMenu;
     }
     return callNextBool0(
         self, "_ZN12KPPFieldTest21FieldTestDataProvider16isDeviceEnrolledEv");
@@ -1027,11 +1437,28 @@ kppmod_init_v2(const kppmod_api_v2 *api, const kppmod_context_v2 *context) {
                 &_ZN11KPPScribeAI20ScribeAIDataProvider24isScribeAIFeatureEnabledEv))) {
         return 16;
     }
+    detectFirmware();
     loadSettings(context);
     syncKftFeatureToggles();
     if (g_masterEnabled) {
         if (g_carafeUI) {
             patchGpcHelper(api, context);
+        }
+        if (g_scribeAI && g_is5203) {
+            patchRealtimeRefineMarketplace(api, context);
+        }
+        if (g_notebookTabRearch) {
+            patchNotebookTabRearch(api, context);
+            patchNotebooksMetadataMigration(api, context);
+        }
+        if (g_libraryRearchIgnite) {
+            patchLibraryRearch(api, context);
+        }
+        if (g_activeCanvas) {
+            patchPdfBlankPage(api, context);
+            if (g_pdfBlankPageFixes) {
+                patchPdfBlankPageFixes(api, context);
+            }
         }
         patchKftEnable(api, context);
         api->log(context, LOG_INFO,
