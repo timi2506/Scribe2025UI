@@ -1,14 +1,14 @@
 # Scribe2025UI
 
-## Disclaimer
-
-This project was fully made with AI due to me having no experience in the depths of KindleOS prior to this, I tested this on my own Kindle Scribe 2022 with 5.20.2 and 5.20.3, I am NOT responsible for any issues caused by this
-
 Bring the **2025 Kindle Scribe (3rd Gen)** interface and features to your **2022 or 2024 Kindle Scribe** running **Kindle OS 5.20.2 or 5.20.3**, powered by `kppmods` (`scribe-2025-features`).
 
 - **Supported Devices**: Kindle Scribe (2022) & Kindle Scribe (2024) (`bo6` / `po5`)
 - **Supported Firmware**: Kindle OS 5.20.2 and 5.20.3
 - **Requirements**: Jailbroken Kindle with `kppmods` and `kppmods-ui-host` installed
+
+## Disclaimer
+
+This project was fully made with AI due to me having no experience in the depths of KindleOS prior to this, I tested this on my own Kindle Scribe 2022 with 5.20.2 and 5.20.3, I am NOT responsible for any issues caused by this
 
 ## Features
 
