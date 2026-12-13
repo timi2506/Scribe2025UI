@@ -26,7 +26,7 @@ This project was fully made with AI due to me having no experience in the depths
 
 Make sure you have:
 - A jailbroken 2022 or 2024 Kindle Scribe on Kindle OS 5.20.2 or 5.20.3
-- `kppmods` and `kppmods-ui-host` installed (for example via K2)
+- `kppmods` and `kppmods-ui-host` installed (for example [via K2](https://github.com/katadelos/k2/blob/main/docs/getting-started.md))
 - SSH or terminal access to your Kindle
 
 ### Steps
